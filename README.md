@@ -6,10 +6,14 @@ Reel video player - A hybrid video player plugin for Flutter that works seamless
 
 - ✅ **Cross-platform**: Works on both iOS and Android
 - ✅ **Native Performance**: Uses ExoPlayer on Android and AVPlayer on iOS
+- ✅ **Thumbnail Support**: Optional thumbnail image with beautiful shimmer loading effect
+- ✅ **Beautiful Theme**: Stunning black, orange, and white color scheme
 - ✅ **Full Control**: Play, pause, seek, volume, and playback speed control
 - ✅ **Event Stream**: Real-time events for position, buffering, completion, etc.
+- ✅ **Error Handling**: Comprehensive error handling with retry functionality
 - ✅ **Customizable UI**: Built-in widget with customizable controls
 - ✅ **Easy to Use**: Simple API with controller-based approach
+- ✅ **Fast Performance**: Optimized for smooth video playback
 
 ## Installation
 
@@ -47,9 +51,10 @@ The plugin uses AVPlayer, which is part of AVFoundation. No additional setup req
 ```dart
 import 'package:hybrid_video_player/hybrid_video_player.dart';
 
-// Create a controller
+// Create a controller with video URL (required) and optional thumbnail
 final controller = HybridVideoPlayerController(
-  dataSource: 'https://example.com/video.mp4',
+  dataSource: 'https://example.com/video.mp4', // Required: Video URL
+  thumbnailUrl: 'https://example.com/thumbnail.jpg', // Optional: Thumbnail URL
   autoPlay: false,
   looping: false,
   volume: 1.0,
@@ -57,6 +62,21 @@ final controller = HybridVideoPlayerController(
 );
 
 // Use the widget
+HybridVideoPlayerWidget(
+  controller: controller,
+  showControls: true,
+)
+```
+
+### Example with Thumbnail
+
+```dart
+// Video URL is required, thumbnail is optional
+final controller = HybridVideoPlayerController(
+  dataSource: 'https://example.com/video.mp4', // Required
+  thumbnailUrl: 'https://example.com/thumbnail.jpg', // Optional - shows shimmer while loading
+);
+
 HybridVideoPlayerWidget(
   controller: controller,
   showControls: true,
@@ -82,6 +102,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     super.initState();
     _controller = HybridVideoPlayerController(
       dataSource: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      thumbnailUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg', // Optional thumbnail
       autoPlay: false,
       looping: false,
     );
@@ -149,6 +170,7 @@ The main controller class for managing video playback.
 ```dart
 HybridVideoPlayerController({
   required String dataSource,
+  String? thumbnailUrl,
   bool autoPlay = false,
   bool looping = false,
   double volume = 1.0,
@@ -157,7 +179,8 @@ HybridVideoPlayerController({
 ```
 
 **Parameters:**
-- `dataSource`: The video URL or file path
+- `dataSource`: **Required** - The video URL or file path (cannot be empty)
+- `thumbnailUrl`: **Optional** - Thumbnail image URL to display before video starts playing. Shows beautiful shimmer effect while loading
 - `autoPlay`: Whether to start playing automatically (default: false)
 - `looping`: Whether to loop the video (default: false)
 - `volume`: Volume level from 0.0 to 1.0 (default: 1.0)
@@ -185,7 +208,7 @@ HybridVideoPlayerController({
 
 ### HybridVideoPlayerWidget
 
-A widget that displays the video player.
+A widget that displays the video player with thumbnail support and beautiful theme.
 
 #### Constructor
 
@@ -199,10 +222,17 @@ HybridVideoPlayerWidget({
 ```
 
 **Parameters:**
-- `controller`: The video player controller
+- `controller`: The video player controller (must include video URL, thumbnail is optional)
 - `fit`: How the video should be fitted (default: BoxFit.contain)
 - `backgroundColor`: Background color (default: Colors.black)
 - `showControls`: Whether to show built-in controls overlay (default: true)
+
+#### Features:
+- **Thumbnail Display**: If `thumbnailUrl` is provided in the controller, it will be displayed with a shimmer loading effect
+- **Auto-hide Thumbnail**: Thumbnail automatically hides when video starts playing
+- **Beautiful Theme**: Uses black (#000000), orange (#FF6B35), and white (#FFFFFF) color scheme
+- **Shimmer Loading**: Elegant shimmer animation while thumbnail is loading
+- **Error Handling**: Displays error messages with retry functionality
 
 ### VideoPlayerEvent
 
@@ -219,6 +249,40 @@ Events emitted by the video player.
 - `positionChanged(Duration)` - Position updated
 - `error(String)` - An error occurred
 
+## Color Theme
+
+Reel Video Player uses a stunning color scheme:
+
+- **Primary Black**: `#000000` - Main background and base color
+- **Primary Orange**: `#FF6B35` - Accent color for buttons, progress bars, and highlights
+- **Primary White**: `#FFFFFF` - Text and icon color
+
+The theme is applied throughout the player:
+- Play/pause buttons use orange background
+- Progress bar uses orange for active track
+- Controls overlay uses black with transparency
+- Error messages use orange for emphasis
+- All text uses white for contrast
+
+## Thumbnail Support
+
+### Features:
+- **Optional Thumbnail**: Provide a thumbnail URL to show before video starts
+- **Shimmer Loading**: Beautiful shimmer animation while thumbnail loads
+- **Auto-hide**: Thumbnail automatically disappears when video playback starts
+- **Cached Loading**: Uses cached network images for fast loading
+- **Error Handling**: Shows fallback icon if thumbnail fails to load
+
+### Usage:
+```dart
+final controller = HybridVideoPlayerController(
+  dataSource: 'https://example.com/video.mp4', // Required
+  thumbnailUrl: 'https://example.com/thumbnail.jpg', // Optional
+);
+```
+
+**Note**: Video URL (`dataSource`) is **required** and cannot be empty. Thumbnail URL is completely optional.
+
 ## Supported Video Formats
 
 ### Android (ExoPlayer)
@@ -230,6 +294,16 @@ Events emitted by the video player.
 - MP4, MOV, M4V
 - HLS, HTTP Live Streaming
 - HTTP, HTTPS, file:// URIs
+
+## Performance
+
+Reel Video Player is optimized for fast and smooth performance:
+
+- **Cached Thumbnails**: Uses `cached_network_image` for efficient thumbnail loading
+- **Efficient State Management**: Optimized state updates for smooth UI
+- **Native Performance**: Leverages native ExoPlayer (Android) and AVPlayer (iOS)
+- **Smooth Animations**: Hardware-accelerated transitions and animations
+- **Memory Efficient**: Proper resource cleanup and disposal
 
 ## Contributing
 
